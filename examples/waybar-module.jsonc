@@ -1,0 +1,7 @@
+"custom/mullvad": {
+  "exec": "~/.local/bin/mullvad-waybar",
+  "return-type": "json",
+  "interval": 0,
+  "on-click": "~/.local/bin/mullvad-toggle",
+  "on-click-right": "~/.local/bin/mullvad-relay"
+}

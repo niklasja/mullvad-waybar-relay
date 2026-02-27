@@ -1,0 +1,23 @@
+#!/bin/bash
+
+emit_status() {
+    local verbose first_line tooltip class icon
+    verbose=$(mullvad status -v 2>/dev/null)
+    first_line=$(head -1 <<< "$verbose")
+    tooltip=$(jq -Rs . <<< "$verbose")
+
+    if [[ "$first_line" == Connected* ]]; then
+        class="connected"; icon=$(printf '\uf023')
+    else
+        class="disconnected"; icon=$(printf '\uf09c')
+    fi
+
+    printf '{"text": "%s", "tooltip": %s, "class": "%s"}\n' "$icon" "$tooltip" "$class"
+}
+
+emit_status
+
+mullvad status listen 2>/dev/null | while read -r line; do
+    [[ -z "$line" || "$line" == [[:space:]]* ]] && continue
+    emit_status
+done

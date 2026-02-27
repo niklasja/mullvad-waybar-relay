@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+
+country=""
+cc=""
+
+list=$(mullvad relay list 2>/dev/null | while IFS= read -r line; do
+    if [[ "$line" =~ ^[A-Z].*\(([a-z]+)\)$ ]]; then
+        country="${line%% (*}"
+        cc="${BASH_REMATCH[1]}"
+    elif [[ "$line" =~ ^[[:space:]][A-Z].*\(([a-z]+)\) ]]; then
+        city=$(echo "$line" | sed 's/^[[:space:]]*//; s/ ([a-z]*) @.*//')
+        cic="${BASH_REMATCH[1]}"
+        printf '%s, %s  [%s %s]\n' "$country" "$city" "$cc" "$cic"
+    fi
+done)
+
+selected=$(echo "$list" | wofi -S dmenu -i -p "Mullvad Relay")
+
+if [ -n "$selected" ]; then
+    location="${selected%%  \[*}"
+    codes=$(echo "$selected" | grep -oP '\[\K[a-z]+ [a-z]+')
+    mullvad relay set location $codes
+    mullvad connect --wait
+    notify-send -t 3000 "Mullvad VPN" "Connected to $location"
+fi

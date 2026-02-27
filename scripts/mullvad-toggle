@@ -1,0 +1,6 @@
+#!/bin/bash
+if mullvad status 2>/dev/null | grep -qi "^connected"; then
+    mullvad disconnect
+else
+    mullvad connect
+fi
